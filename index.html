@@ -102,7 +102,6 @@
       <div class="partner-box reveal">
         <div class="partner-title"><div><div class="eyebrow">Good company</div><h2>Our partners in success</h2></div><div class="note">The brands we get to grow with</div></div>
         <div class="partner-marquee" aria-label="Client logos"><div class="partner-track"><div class="partner-pill"><img src="FB_IMG_1795876820400.jpg" alt="Client brand logo"></div><div class="partner-pill"><img src="FB_IMG_1795876914941.jpg" alt="Client brand logo"></div><div class="partner-pill"><img src="FB_IMG_1795876922760.jpg" alt="Client brand logo"></div><div class="partner-pill"><img src="FB_IMG_1795876929179.jpg" alt="Client brand logo"></div><div class="partner-pill"><img src="FB_IMG_1795876953018.jpg" alt="Client brand logo"></div><div class="partner-pill"><img src="FB_IMG_1795877070341.jpg" alt="Client brand logo"></div><div class="partner-pill"><img src="FB_IMG_1795877236418.jpg" alt="Client brand logo"></div><div class="partner-pill"><img src="FB_IMG_1795877242573.jpg" alt="Client brand logo"></div><div class="partner-pill"><img src="FB_IMG_1795877255606.jpg" alt="Client brand logo"></div><div class="partner-pill"><img src="FB_IMG_1795878071490.jpg" alt="Client brand logo"></div><div class="partner-pill"><img src="FB_IMG_1795876820400.jpg" alt=""></div><div class="partner-pill"><img src="FB_IMG_1795876914941.jpg" alt=""></div><div class="partner-pill"><img src="FB_IMG_1795876922760.jpg" alt=""></div><div class="partner-pill"><img src="FB_IMG_1795876929179.jpg" alt=""></div><div class="partner-pill"><img src="FB_IMG_1795876953018.jpg" alt=""></div><div class="partner-pill"><img src="FB_IMG_1795877070341.jpg" alt=""></div><div class="partner-pill"><img src="FB_IMG_1795877236418.jpg" alt=""></div><div class="partner-pill"><img src="FB_IMG_1795877242573.jpg" alt=""></div><div class="partner-pill"><img src="FB_IMG_1795877255606.jpg" alt=""></div><div class="partner-pill"><img src="FB_IMG_1795878071490.jpg" alt=""></div></div></div>
-        <a class="drive-link" href="https://drive.google.com/drive/folders/1NGMxHpAEYC5CNEObaacAjO3sPcvVw7hk" target="_blank" rel="noreferrer">Open partner logo folder</a>
       </div>
     </section>
 
@@ -150,8 +149,39 @@
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.14});
     window.addEventListener('load',()=>{if(location.hash){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),250)}});
     const progress=document.querySelector('.site-progress span');function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;progress.style.transform=`scaleX(${max>0?scrollY/max:0})`}window.addEventListener('scroll',updateProgress,{passive:true});updateProgress();const hero=document.querySelector('.hero');hero.addEventListener('pointermove',event=>{const rect=hero.getBoundingClientRect();hero.style.setProperty('--spot-x',`${event.clientX-rect.left}px`);hero.style.setProperty('--spot-y',`${event.clientY-rect.top}px`)});
-    const reelObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const slider=entry.target;slider.__setVisible(entry.isIntersecting)}),{threshold:.12});document.querySelectorAll('[data-reel-slider]').forEach(slider=>{const slides=[...slider.querySelectorAll('.reel-slide')],track=slider.querySelector('.reel-track');let active=0,timer=null,startX=0,isVisible=false;function paint(){slides.forEach((slide,i)=>{slide.classList.toggle('is-center',i===active);slide.classList.toggle('is-right',(i-active+slides.length)%slides.length===1);slide.classList.toggle('is-left',(i-active+slides.length)%slides.length===slides.length-1);const frame=slide.querySelector('iframe');if(isVisible){if(!frame.hasAttribute('src'))frame.src=frame.dataset.src}else if(frame.hasAttribute('src'))frame.removeAttribute('src')})}function show(index){active=(index+slides.length)%slides.length;paint()}function startTimer(){clearInterval(timer);if(isVisible)timer=setInterval(()=>show(active+1),10000)}slider.__setVisible=visible=>{isVisible=visible;slider.classList.toggle('is-playing',visible);if(visible){paint();startTimer()}else{clearInterval(timer);timer=null;paint()}};show(0);reelObserver.observe(slider);slider.addEventListener('pointerdown',event=>{startX=event.clientX},{passive:true});slider.addEventListener('pointerup',event=>{const delta=event.clientX-startX;if(Math.abs(delta)>48){show(active+(delta<0?1:-1));startTimer()}},{passive:true});slider.addEventListener('mouseenter',()=>clearInterval(timer));slider.addEventListener('mouseleave',startTimer);slider.addEventListener('focusin',()=>clearInterval(timer));slider.addEventListener('focusout',startTimer)});
-    const navToggle=document.querySelector('.nav-toggle'),mainNavigation=document.querySelector('#main-navigation');navToggle.addEventListener('click',()=>{const open=navToggle.getAttribute('aria-expanded')!=='true';navToggle.setAttribute('aria-expanded',String(open));mainNavigation.classList.toggle('mobile-open',open)});mainNavigation.addEventListener('click',event=>{if(event.target.closest('a')){navToggle.setAttribute('aria-expanded','false');mainNavigation.classList.remove('mobile-open')}});document.addEventListener('keydown',event=>{if(event.key==='Escape'){navToggle.setAttribute('aria-expanded','false');mainNavigation.classList.remove('mobile-open')}});
+    const reelObserver=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.__setVisible(entry.isIntersecting)),{threshold:.05,rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('[data-reel-slider]').forEach(slider=>{
+      const slides=[...slider.querySelectorAll('.reel-slide')];
+      let active=0,timer=null,startX=0,isVisible=false;
+      function paint(){
+        slides.forEach((slide,i)=>{
+          slide.classList.toggle('is-center',i===active);
+          slide.classList.toggle('is-right',(i-active+slides.length)%slides.length===1);
+          slide.classList.toggle('is-left',(i-active+slides.length)%slides.length===slides.length-1);
+          const frame=slide.querySelector('iframe');
+          const shouldPlay=isVisible&&i===active;
+          if(shouldPlay){if(frame.getAttribute('src')!==frame.dataset.src)frame.setAttribute('src',frame.dataset.src)}
+          else if(frame.hasAttribute('src'))frame.removeAttribute('src');
+        });
+      }
+      function show(index){active=(index+slides.length)%slides.length;paint()}
+      function startTimer(){clearInterval(timer);if(isVisible)timer=setInterval(()=>show(active+1),10000)}
+      slider.__setVisible=visible=>{
+        if(isVisible===visible)return;
+        isVisible=visible;
+        slider.classList.toggle('is-playing',visible);
+        if(visible){paint();startTimer()}
+        else{clearInterval(timer);timer=null;paint()}
+      };
+      show(0);
+      reelObserver.observe(slider);
+      slider.addEventListener('pointerdown',event=>{startX=event.clientX},{passive:true});
+      slider.addEventListener('pointerup',event=>{const delta=event.clientX-startX;if(Math.abs(delta)>48){show(active+(delta<0?1:-1));startTimer()}},{passive:true});
+      slider.addEventListener('mouseenter',()=>clearInterval(timer));
+      slider.addEventListener('mouseleave',startTimer);
+      slider.addEventListener('focusin',()=>clearInterval(timer));
+      slider.addEventListener('focusout',startTimer);
+    });    const navToggle=document.querySelector('.nav-toggle'),mainNavigation=document.querySelector('#main-navigation');navToggle.addEventListener('click',()=>{const open=navToggle.getAttribute('aria-expanded')!=='true';navToggle.setAttribute('aria-expanded',String(open));mainNavigation.classList.toggle('mobile-open',open)});mainNavigation.addEventListener('click',event=>{if(event.target.closest('a')){navToggle.setAttribute('aria-expanded','false');mainNavigation.classList.remove('mobile-open')}});document.addEventListener('keydown',event=>{if(event.key==='Escape'){navToggle.setAttribute('aria-expanded','false');mainNavigation.classList.remove('mobile-open')}});
     document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 
   </script>
