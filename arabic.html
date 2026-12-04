@@ -70,7 +70,17 @@
     }
     @media(max-width:360px){.hero{padding-top:70px;padding-bottom:86px}.hero-inner{padding-inline:4px}.hero h1{font-size:clamp(42px,13.5vw,50px)}.hero-copy{max-width:calc(100% - 16px)}}
   </style>
-</head>
+  <style>
+    .topbar.wrap,.hero.wrap{width:100%;max-width:none;margin-inline:0}
+    .topbar.wrap{padding-inline:clamp(22px,7.7vw,150px)}
+    .hero-inner{width:100%;max-width:none;padding-inline:clamp(22px,7.7vw,150px)}
+    .hero-foot{left:clamp(22px,7.7vw,150px);right:clamp(22px,7.7vw,150px)}
+    @media(max-width:780px){
+      .topbar.wrap{padding-inline:18px}
+      .hero-inner{max-width:none;padding-inline:18px}
+      .hero-foot{left:18px;right:18px}
+    }
+  </style></head>
 <body>
   <div class="site-progress" aria-hidden="true"><span></span></div>
   <header class="topbar wrap">
